@@ -28,7 +28,7 @@ window.DL_LOCALES.zh = {
   "verdictHigh": "非常好：视频的主要思想你已经真正掌握了。", "verdictMid": "基础不错。答错的题请回看对应的课程。", "verdictLow": "建议再过一遍课程和闪卡，然后再试一次。",
   "reviewThese": "需要复习", "yourAnswer": "你的答案：{y}。正确答案：{c}。", "lessonBtn": "课程：{t}", "perfect": "满分，没有需要复习的。", "newTest": "重新测试",
   "qOf": "第 {i} 题，共 {n} 题 · 目前得分：{s}/{a} · 主题：{t}", "showResult": "查看结果", "nextQ": "下一题",
-  "footer": "来源：一段英文 YouTube 视频的文字稿。该视频借助一张猫的照片和句子 “the cat sat on the mat”（猫坐在垫子上）介绍了 16 种深度学习架构（1958–2023）。内容仅依据该文字稿；实验中的计算和示意图在标注处为我们自己的补充。代码：MIT 许可证。",
+  "footer": "来源：一段英文 YouTube 视频的文字稿。该视频借助一张猫的照片和句子 “the cat sat on the mat”（猫坐在垫子上）介绍了 16 种深度学习架构（1958–2023）。内容依据该文字稿和视频画面（图为我们自己的重绘）；实验中的计算和示意图在标注处为我们自己的补充。代码：MIT 许可证。",
   "labs": {
     "perc": { "titleSet": "实验：调整权重", "titleTrain": "实验：用梯度下降训练感知机", "and": "与（AND）", "xor": "异或（XOR）",
       "step1": "1 步", "step13": "13 步", "step100": "100 步", "restart": "重新开始", "videoVals": "视频中的值（3.1; 3.1; −4.9）",

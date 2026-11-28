@@ -69,7 +69,7 @@ window.DL_LOCALES.hu = {
   "qOf": "{i}. kérdés a {n}-ből · eddigi pontszám: {s}/{a} · téma: {t}",
   "showResult": "Eredmény megtekintése",
   "nextQ": "Következő kérdés",
-  "footer": "Forrás: egy angol nyelvű YouTube-videó átirata, amely 16 mélytanulási architektúrát mutat be (1958–2023) egy macska fényképe és a „the cat sat on the mat” mondat segítségével. A tartalom csak az átiratra épül; a laborok számításai és illusztrációi ahol jelölve, saját kiegészítések. Kód: MIT-licenc.",
+  "footer": "Forrás: egy angol nyelvű YouTube-videó átirata, amely 16 mélytanulási architektúrát mutat be (1958–2023) egy macska fényképe és a „the cat sat on the mat” mondat segítségével. A tartalom az átiratra és a videó képanyagára épül (az ábrák saját újrarajzolások); a laborok számításai és illusztrációi ahol jelölve, saját kiegészítések. Kód: MIT-licenc.",
   "labs": {
    "perc": {
     "titleSet": "Labor: állítsd be a súlyokat",

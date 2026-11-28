@@ -28,7 +28,7 @@ window.DL_LOCALES.en = {
   "verdictHigh": "Excellent: the main ideas of the video have really sunk in.", "verdictMid": "A good base. Review the matching lesson for each wrong answer.", "verdictLow": "Worth going over the lessons and flashcards again, then trying once more.",
   "reviewThese": "Review these", "yourAnswer": "Your answer: {y}. Correct: {c}.", "lessonBtn": "Lesson: {t}", "perfect": "A perfect test, nothing to review.", "newTest": "New test",
   "qOf": "Question {i} of {n} · score so far: {s}/{a} · topic: {t}", "showResult": "See result", "nextQ": "Next question",
-  "footer": "Source: the transcript of an English-language YouTube video that presents 16 deep learning architectures (1958–2023) using a photo of a cat and the sentence “the cat sat on the mat”. The content is based only on that transcript; lab calculations and illustrations are our own additions where marked. Code: MIT License.",
+  "footer": "Source: the transcript of an English-language YouTube video that presents 16 deep learning architectures (1958–2023) using a photo of a cat and the sentence “the cat sat on the mat”. The content is based on that transcript and the video's on-screen graphics (the figures are our own redrawings); lab calculations and illustrations are our own additions where marked. Code: MIT License.",
   "labs": {
     "perc": { "titleSet": "Lab: set the weights", "titleTrain": "Lab: train the perceptron with gradient descent", "and": "AND", "xor": "XOR",
       "step1": "1 step", "step13": "13 steps", "step100": "100 steps", "restart": "Start over", "videoVals": "The video's values (3.1; 3.1; −4.9)",

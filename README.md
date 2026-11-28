@@ -36,13 +36,20 @@ python3 tests/smoke_test.py
 ### Project layout
 - `index.html`, `style.css`, `app.js` — the app (plain ES5 JavaScript, no dependencies)
 - `locales/hu.js`, `locales/en.js`, `locales/zh.js` — all UI text and course content per language
-- `figures.js` — 40 inline SVG figures (6 animated) redrawn from the video narration and placed inside the lessons; captions and explanations live in `figs` in each locale file
+- `figures.js` — 49 inline SVG figures (7 animated) redrawn from the video and placed inside the lessons; captions and explanations live in `figs` in each locale file
 - `tests/smoke_test.py` — headless check of every tab, lesson, lab, quiz and figure in all three languages
 
 ### Source note
 The content is based on the transcript of an English-language YouTube video that presents 16 deep learning architectures (1958–2023) using a cat photo and the sentence “the cat sat on the mat”. Numbers quoted from the video are marked as such. Lab illustrations and a few derived figures are our own additions and are labelled in the app — notably, attributing the 8.75% error to the 20-layer ResNet is an inference from the transcript, and the 18,432 numbers-per-token / 40-token break-even in the Mamba lab is our own calculation from the video's figures.
 
-**Figures.** The video's on-screen graphics are not available, so the 40 figures are reconstructions from what the narrator describes. Each one is labelled “Reconstructed from the video narration”; values that are only an illustration, approximate, or computed by the app are tagged as such. The transcript had no timestamps, so the figures carry none.
+**Figures.** Every figure is our own SVG redrawing of an on-screen graphic from the video, with its layout, labels and the numbers the video shows; where the video shows no value, the figure says it is illustrative. Each figure is labelled “Reconstructed from the video (mm:ss)” and links to that moment; each lesson shows the video section it covers and can load a YouTube player only when you click.
+
+**Video source and attribution.**
+- Title: “Give Me 1 Hour, I'll Make Deep Learning Click Forever”
+- Channel: Zachary Huang (https://www.youtube.com/channel/UCfFEE8vgtFJITrQuLQFgucA)
+- Link: https://www.youtube.com/watch?v=wbc-oxFFV9c
+
+No video, audio or frame from the video is included in this repository — only our own redrawn figures, links with timestamps, and the lite click-to-load embed (youtube-nocookie.com). All rights to the video belong to its author. This app is an independent study aid and is not affiliated with the author. The timestamps were matched by hand and may be off by a few seconds.
 
 ### License
 Code: MIT (see `LICENSE`). The course text is a study aid derived from the video transcript; the video itself belongs to its author.
@@ -78,7 +85,14 @@ python3 tests/smoke_test.py
 ### Forrás
 A tartalom egy angol nyelvű YouTube-videó leiratán alapul, amely egy macskafotó és a „the cat sat on the mat” mondat segítségével mutat be 16 mélytanulási architektúrát (1958–2023). A videóból idézett számokat így jelöljük. A laborok illusztrációi és néhány származtatott szám saját kiegészítés, ezeket az alkalmazás jelöli — például a 8,75%-os hiba 20 rétegű ResNethez rendelése a leiratból levont következtetés, a Mamba-labor tokenenkénti 18 432 száma és a 40 tokenes egyenlőség pedig a videó adataiból végzett saját számítás.
 
-**Ábrák.** A videó képi anyaga nem állt rendelkezésre, ezért a 40 ábra a narrátor leírása alapján készült rekonstrukció. Mindegyiken ott a „Rekonstrukció a videó narrációja alapján” címke; a csak szemléltető, közelítő vagy az alkalmazás által számolt értékeket külön címke jelzi. Az átiratban nem voltak időbélyegek, ezért az ábrákon sincsenek.
+**Ábrák.** Minden ábra a videó egy képernyőgrafikájának saját SVG-újrarajzolása, a videóban látható elrendezéssel, feliratokkal és számokkal; ahol a videó nem mutat értéket, az ábra jelzi, hogy szemléltető. Mindegyiken ott a „Rekonstrukció a videó alapján (mm:ss)” címke és egy link az adott pillanatra; minden lecke mutatja a lefedett videórészletet, és csak kattintásra tölt be YouTube-lejátszót.
+
+**Videóforrás és forrásmegjelölés.**
+- Cím: „Give Me 1 Hour, I'll Make Deep Learning Click Forever”
+- Csatorna: Zachary Huang (https://www.youtube.com/channel/UCfFEE8vgtFJITrQuLQFgucA)
+- Link: https://www.youtube.com/watch?v=wbc-oxFFV9c
+
+A tárolóban nincs videó, hang vagy képkocka a videóból — csak a saját újrarajzolt ábráink, időbélyeges linkek és a könnyű, kattintásra betöltődő beágyazás (youtube-nocookie.com). A videó minden joga a szerzőjét illeti. Ez az alkalmazás független tanulási segédlet, nem áll kapcsolatban a szerzővel. Az időbélyegeket kézzel illesztettük, néhány másodpercet tévedhetnek.
 
 ### Licenc
 Kód: MIT (lásd `LICENSE`). A tananyag szövege a videó leiratából készült tanulási segédlet; maga a videó a szerzőjéé.
@@ -114,7 +128,14 @@ python3 tests/smoke_test.py
 ### 来源说明
 内容依据一段英文 YouTube 视频的文字稿。该视频借助一张猫的照片和句子 “the cat sat on the mat” 介绍了 16 种深度学习架构（1958–2023）。引自视频的数字均有标注。实验中的示意图和少数推导出的数字是我们自己的补充，并在应用中注明——特别是：把 8.75% 的错误率归给 20 层 ResNet 是根据文字稿做出的推断；Mamba 实验中每个词元 18,432 个数以及 40 个词元时相等，是我们根据视频数字自行计算的结果。
 
-**图示。** 无法获得视频画面，因此这 40 幅图是根据旁白描述重绘的，每幅都标有“根据视频旁白重绘”；仅为示意、近似或由本应用计算的数值另有标注。文字稿没有时间戳，所以图示也没有标注时间。
+**图示。** 每幅图都是我们对视频中屏幕图形的 SVG 重绘，布局、标签和数字都与视频一致；视频没有给出数值的地方，图中会注明是示意值。每幅图都标有“根据视频重绘（mm:ss）”，并链接到对应时刻；每节课显示它所涵盖的视频片段，并且只有点击后才加载 YouTube 播放器。
+
+**视频来源与署名。**
+- 标题：《Give Me 1 Hour, I'll Make Deep Learning Click Forever》
+- 频道：Zachary Huang（https://www.youtube.com/channel/UCfFEE8vgtFJITrQuLQFgucA）
+- 链接：https://www.youtube.com/watch?v=wbc-oxFFV9c
+
+本仓库不包含该视频的任何视频、音频或画面——只有我们自己重绘的图、带时间戳的链接和轻量的点击加载嵌入（youtube-nocookie.com）。视频的一切权利归其作者所有。本应用是独立的学习辅助工具，与作者无关。时间戳为手工匹配，可能有几秒误差。
 
 ### 许可证
 代码：MIT（见 `LICENSE`）。课程文字是根据视频文字稿整理的学习辅助材料；视频本身归其作者所有。
