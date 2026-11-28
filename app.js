@@ -601,6 +601,25 @@
       row(btn(U.resetProgress, function () { if (window.confirm(U.resetConfirm)) { prog = { scores: {}, seen: {}, known: {} }; quizAns = {}; saveProgress(); render(); } })));
   }
 
+  /* ---------- lesson body with reconstructed figures ---------- */
+  function lessonBody(l, li, st) {
+    var FG = window.DL_FIGS, at = {}, k = 0, out = [];
+    if (FG && L.figs) FG.placements(l.id).forEach(function (p) { (at[p[1]] = at[p[1]] || []).push(p[0]); });
+    function figs(slot) {
+      return (at[slot] || []).map(function (id) { k++; return FG.render(id, li + '.' + k, L, { d2: d2, nf: nf }); });
+    }
+    l.b.forEach(function (t, i) { out.push(txt(t), figs('b' + i)); });
+    out.push(visual(st[2]));
+    var cur = [];
+    (l.p || []).forEach(function (t, i) {
+      cur.push(h('li', null, t));
+      var f = figs('p' + i);
+      if (f.length) { out.push(h('ul', { 'class': 'bullets' }, cur), f); cur = []; }
+    });
+    if (cur.length) out.push(h('ul', { 'class': 'bullets' }, cur));
+    return out;
+  }
+
   function lessonView() {
     var li = view.li, l = L.lessons[li], n = L.lessons.length, st = STRUCT[li];
     var sel = h('select', { 'class': 'select', 'aria-label': U.tabs.lessons }, L.lessons.map(function (x, k) {
@@ -612,8 +631,7 @@
       row(btn(U.prev, function () { openLesson(L.lessons[li - 1].id); }, false, li === 0), sel, btn(U.next, function () { openLesson(L.lessons[li + 1].id); }, true, li === n - 1)),
       progressBar((li + 1) / n, true),
       note(L.groups[st[1]] + (l.y ? ' · ' + l.y : '') + ' · ' + tr(U.lessonOf, { i: li + 1, n: n })),
-      l.b.map(txt), visual(st[2]),
-      l.p && l.p.length ? h('ul', { 'class': 'bullets' }, l.p.map(function (x) { return h('li', null, x); })) : null,
+      lessonBody(l, li, st),
       h('div', { 'class': 'callout' }, h('div', { 'class': 'callout-lead' }, U.keyIdea), h('div', null, l.k)),
       h('h3', null, U.selfQuiz), quizEl(li),
       row(btn(U.prevLesson, function () { openLesson(L.lessons[li - 1].id); }, false, li === 0),
@@ -756,6 +774,7 @@
         }))),
       h('main', null, v),
       h('footer', null, h('p', null, U.footer)));
+    if (window.DL_FIGS) window.DL_FIGS.afterRender(app);
   }
 
   window.DLApp = { setLang: setLang, openLesson: openLesson, get lang() { return lang; } };

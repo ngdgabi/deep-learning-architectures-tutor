@@ -5,7 +5,8 @@ Run from the repo root:
     python tests/smoke_test.py
 It serves the folder on a local port, opens the app in HU, EN and ZH, walks every
 tab and lesson, drives the labs, answers every quiz and a full final test, and
-fails on any JS error or wrong score.
+checks every reconstructed figure (SVG with title and desc, caption, tags,
+animation step button) in every language, and fails on any JS error or wrong score.
 """
 import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -63,10 +64,59 @@ def consistency(page):
         check([c[2] for c in o["flash"]] == [c[2] for c in base["flash"]], f"{l}: flashcards ({len(o['flash'])}) match")
         check([t[0] for t in o["timeline"]] == [t[0] for t in base["timeline"]] and [t[3] for t in o["timeline"]] == [t[3] for t in base["timeline"]], f"{l}: timeline matches")
         check(len(o["groups"]) == len(base["groups"]), f"{l}: groups match")
+    figs = page.evaluate("window.DL_FIGS.all()")
+    placed = page.evaluate("[].concat.apply([], window.DL_LOCALES.hu.lessons.map(l => window.DL_FIGS.placements(l.id).map(p => [l.id, p[0], p[1]])))")
+    for l in LANGS:
+        o = locs[l]
+        check(shape(o["figs"]) == shape(base["figs"]), f"{l}: figure texts/labels structure match hu")
+        check(shape(o["ui"]["fig"]) == shape(base["ui"]["fig"]), f"{l}: ui.fig keys match hu")
+        check(sorted(o["figs"].keys()) == sorted(figs), f"{l}: one text entry per drawn figure ({len(figs)})")
+        short = [k for k, v in o["figs"].items() if len(v["cap"]) < 3 or len(v["ex"]) < 40]
+        check(not short, f"{l}: every figure has a caption and an explanation {short}")
+    check(sorted(x[1] for x in placed) == sorted(figs), f"every figure is placed exactly once ({len(placed)} placements)")
+    for lid, fid, slot in placed:
+        les = next(x for x in base["lessons"] if x["id"] == lid)
+        n = int(slot[1:]); arr = les["b"] if slot[0] == "b" else les.get("p", [])
+        if not n < len(arr):
+            check(False, f"figure {fid} slot {slot} exists in lesson {lid}")
     n_less = len(base["lessons"]); n_q = sum(len(x["qz"]) for x in base["lessons"])
     check(n_less == 20, f"20 lessons (got {n_less})")
     print(f"  info lessons={n_less} quiz questions={n_q} flashcards={len(base['flash'])} timeline={len(base['timeline'])}")
     return locs
+
+
+def check_figures(page, lang, li, les, L):
+    want = page.evaluate(f"window.DL_FIGS.placements('{les['id']}').map(p => p[0])")
+    got = page.evaluate("""() => [...document.querySelectorAll('section.lesson figure.fig')].map(f => {
+        const svg = f.querySelector('svg.figsvg'), t = svg && svg.querySelector(':scope > title'), d = svg && svg.querySelector(':scope > desc');
+        const r = svg ? svg.getBoundingClientRect() : {width: 0, height: 0};
+        return {id: f.dataset.fig, cap: f.querySelector('.fig-cap').textContent, tags: [...f.querySelectorAll('.fig-tag')].map(x => x.textContent),
+                title: t ? t.textContent : '', desc: d ? d.textContent : '', labelled: svg ? svg.getAttribute('aria-labelledby') : '',
+                role: svg ? svg.getAttribute('role') : '', w: r.width, h: r.height, texts: svg ? svg.querySelectorAll('text').length : 0,
+                anim: f.dataset.anim === '1'}; })""")
+    check([g["id"] for g in got] == want, f"lesson {les['id']}: figures {want} in order")
+    U = L["ui"]["fig"]
+    for k, g in enumerate(got):
+        F = L["figs"][g["id"]]
+        num = U["label"].replace("{n}", f"{li}.{k + 1}")
+        ok = (g["cap"].startswith(num) and F["cap"] in g["cap"] and g["title"] == F["cap"] and g["desc"] == F["ex"]
+              and g["role"] == "img" and g["labelled"] and U["recon"] in g["tags"] and g["w"] > 300 and g["h"] > 60 and g["texts"] > 0)
+        check(ok, f"{lang} figure {num} {g['id']}: svg + title/desc + caption + recon tag")
+        if g["anim"]:
+            fig = page.locator(f"#fig-{g['id']}")
+            before = fig.get_attribute("data-frame")
+            fig.locator(".fig-step").click()
+            fig.locator(".fig-step").click()
+            after = fig.get_attribute("data-frame")
+            check(after is not None and after != before, f"{lang} figure {g['id']}: next-frame button advances ({before} -> {after})")
+    if les["id"] == "back":
+        v = page.locator("#fig-lossCurve svg").get_attribute("data-fig-loss").split(",")
+        check(abs(float(v[0]) - 0.75) < 0.01 and abs(float(v[1]) - 0.14) < 0.01, f"loss curve recomputed: {v} ~ 0.75 -> 0.14")
+    if les["id"] == "xor":
+        for _ in range(3):
+            page.locator("#fig-xorLines .fig-step").click()
+            w = int(page.locator("#fig-xorLines svg").get_attribute("data-fig-wrong"))
+            check(w >= 1, f"XOR line sweep: every line has >= 1 wrong point ({w})")
 
 
 def run_lang(browser, url, lang, locs):
@@ -91,6 +141,7 @@ def run_lang(browser, url, lang, locs):
         page.select_option("main select.select", les["id"])
         sec = page.locator(f"section.lesson[data-id={les['id']}]")
         check(sec.count() == 1, f"lesson {li} {les['id']} opens")
+        check_figures(page, lang, li, les, L)
         for qi, q in enumerate(les["qz"]):
             click_exact(page, f".quiz .qblock:nth-child({qi + 1}) button.opt", q[1][q[2]])
         score = page.locator(".quiz [data-score]").get_attribute("data-score")

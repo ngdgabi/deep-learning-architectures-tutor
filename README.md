@@ -36,10 +36,13 @@ python3 tests/smoke_test.py
 ### Project layout
 - `index.html`, `style.css`, `app.js` — the app (plain ES5 JavaScript, no dependencies)
 - `locales/hu.js`, `locales/en.js`, `locales/zh.js` — all UI text and course content per language
-- `tests/smoke_test.py` — headless check of every tab, lesson, lab and quiz in all three languages
+- `figures.js` — 40 inline SVG figures (6 animated) redrawn from the video narration and placed inside the lessons; captions and explanations live in `figs` in each locale file
+- `tests/smoke_test.py` — headless check of every tab, lesson, lab, quiz and figure in all three languages
 
 ### Source note
 The content is based on the transcript of an English-language YouTube video that presents 16 deep learning architectures (1958–2023) using a cat photo and the sentence “the cat sat on the mat”. Numbers quoted from the video are marked as such. Lab illustrations and a few derived figures are our own additions and are labelled in the app — notably, attributing the 8.75% error to the 20-layer ResNet is an inference from the transcript, and the 18,432 numbers-per-token / 40-token break-even in the Mamba lab is our own calculation from the video's figures.
+
+**Figures.** The video's on-screen graphics are not available, so the 40 figures are reconstructions from what the narrator describes. Each one is labelled “Reconstructed from the video narration”; values that are only an illustration, approximate, or computed by the app are tagged as such. The transcript had no timestamps, so the figures carry none.
 
 ### License
 Code: MIT (see `LICENSE`). The course text is a study aid derived from the video transcript; the video itself belongs to its author.
@@ -75,6 +78,8 @@ python3 tests/smoke_test.py
 ### Forrás
 A tartalom egy angol nyelvű YouTube-videó leiratán alapul, amely egy macskafotó és a „the cat sat on the mat” mondat segítségével mutat be 16 mélytanulási architektúrát (1958–2023). A videóból idézett számokat így jelöljük. A laborok illusztrációi és néhány származtatott szám saját kiegészítés, ezeket az alkalmazás jelöli — például a 8,75%-os hiba 20 rétegű ResNethez rendelése a leiratból levont következtetés, a Mamba-labor tokenenkénti 18 432 száma és a 40 tokenes egyenlőség pedig a videó adataiból végzett saját számítás.
 
+**Ábrák.** A videó képi anyaga nem állt rendelkezésre, ezért a 40 ábra a narrátor leírása alapján készült rekonstrukció. Mindegyiken ott a „Rekonstrukció a videó narrációja alapján” címke; a csak szemléltető, közelítő vagy az alkalmazás által számolt értékeket külön címke jelzi. Az átiratban nem voltak időbélyegek, ezért az ábrákon sincsenek.
+
 ### Licenc
 Kód: MIT (lásd `LICENSE`). A tananyag szövege a videó leiratából készült tanulási segédlet; maga a videó a szerzőjéé.
 
@@ -108,6 +113,8 @@ python3 tests/smoke_test.py
 
 ### 来源说明
 内容依据一段英文 YouTube 视频的文字稿。该视频借助一张猫的照片和句子 “the cat sat on the mat” 介绍了 16 种深度学习架构（1958–2023）。引自视频的数字均有标注。实验中的示意图和少数推导出的数字是我们自己的补充，并在应用中注明——特别是：把 8.75% 的错误率归给 20 层 ResNet 是根据文字稿做出的推断；Mamba 实验中每个词元 18,432 个数以及 40 个词元时相等，是我们根据视频数字自行计算的结果。
+
+**图示。** 无法获得视频画面，因此这 40 幅图是根据旁白描述重绘的，每幅都标有“根据视频旁白重绘”；仅为示意、近似或由本应用计算的数值另有标注。文字稿没有时间戳，所以图示也没有标注时间。
 
 ### 许可证
 代码：MIT（见 `LICENSE`）。课程文字是根据视频文字稿整理的学习辅助材料；视频本身归其作者所有。

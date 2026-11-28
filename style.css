@@ -119,3 +119,23 @@ footer{margin-top:40px;border-top:1px solid var(--border);padding-top:12px;color
 .clickrow{cursor:pointer}
 
 .f-light{fill:#f4f4f2}.f-dark{fill:#2b2d31}.t-darkink{fill:#2b2d31}.t-lightink{fill:#f4f4f2}
+
+/* ---------- reconstructed figures ---------- */
+:root{--teal:#0f9484;--tealbg:#dcf3ef;--pink:#d1457a;--pinkbg:#fbe3ec}
+@media (prefers-color-scheme:dark){:root{--teal:#3fc8b5;--tealbg:#123631;--pink:#ff7fab;--pinkbg:#3b1b28}}
+.k-learn{fill:var(--tealbg);stroke:var(--teal)}.k-op{fill:var(--pinkbg);stroke:var(--pink)}.k-data{fill:var(--bg2);stroke:var(--strong)}
+.k-hi{fill:var(--accent);stroke:var(--accent)}.k-off{fill:var(--subtle);stroke:var(--border)}
+.s-ok{stroke:var(--ok)}.s-neg{stroke:var(--neg)}.s-c2{stroke:var(--c2)}.t-ok{fill:var(--ok)}.t-neg{fill:var(--neg)}.t-c2{fill:var(--c2)}.t-accent{fill:var(--accent)}
+.fig{margin:18px 0 0;border:1px solid var(--border);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.fig-media{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.figsvg{display:block;width:100%;min-width:540px;height:auto;margin:0 auto}
+.figsvg text{font-family:inherit}
+.fig figcaption{margin-top:10px;font-size:.92rem}
+.fig-cap{color:var(--ink)}
+.fig-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.fig-tag{font-size:.74rem;border:1px solid var(--border);border-radius:999px;padding:1px 9px;color:var(--sec)}
+.fig-tag.illus,.fig-tag.approx{border-color:var(--c2);color:var(--ink)}
+.fig-tag.calc{border-color:var(--accent);color:var(--ink)}
+.fig-ex{margin:0;color:var(--sec);line-height:1.5}
+.fig-ctl{margin-top:8px}
+.fig-ctl .btn{padding:4px 12px;font-size:.85rem}
