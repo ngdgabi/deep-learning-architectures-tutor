@@ -8,12 +8,21 @@ tab and lesson, drives the labs, answers every quiz and a full final test, and
 checks every reconstructed figure (SVG with title and desc, caption, tags,
 animation step button) in every language, and fails on any JS error or wrong score.
 """
-import functools, http.server, json, os, sys, threading
+import functools, http.server, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["hu", "en", "zh"]
 fails = []
+VIDEO_ID = "wbc-oxFFV9c"
+VIDEO_LEN = 4572
+WATCH_RE = re.compile(r"^https://www\.youtube\.com/watch\?v=wbc-oxFFV9c&t=\d+s$")
+MMSS_RE = re.compile(r"\b\d{1,2}:[0-5]\d\b")
+TIMES = {}
+
+
+def mmss(t):
+    return f"{t // 60}:{t % 60:02d}"
 
 
 def check(cond, msg):
@@ -51,7 +60,21 @@ def shape(x):
 
 def consistency(page):
     locs = page.evaluate("window.DL_LOCALES")
+    TIMES.update(page.evaluate("window.DL_FIGS.times"))
     print("Consistency across locales")
+    V = page.evaluate("window.DL_FIGS.video")
+    check(V["id"] == VIDEO_ID and V["url"] == f"https://www.youtube.com/watch?v={VIDEO_ID}" and V["title"] and V["channel"], f"video source: {V['title']} / {V['channel']}")
+    figs_all = page.evaluate("window.DL_FIGS.all()")
+    check(sorted(TIMES) == sorted(figs_all) and all(isinstance(TIMES[k], int) and 0 <= TIMES[k] < VIDEO_LEN for k in TIMES), f"every figure has an integer timestamp inside the video ({len(TIMES)})")
+    LT = page.evaluate("window.DL_FIGS.lessonTimes")
+    ids = [x["id"] for x in locs["hu"]["lessons"]]
+    check(sorted(LT) == sorted(ids) and all(0 <= LT[i][0] < LT[i][1] <= VIDEO_LEN for i in ids), "every lesson has a valid video range")
+    check(all(LT[ids[k]][1] == LT[ids[k + 1]][0] for k in range(len(ids) - 1)) and LT[ids[0]][0] == 0 and LT[ids[-1]][1] == VIDEO_LEN, "lesson ranges tile the whole video in order")
+    for k in TIMES:
+        lid = page.evaluate(f"(() => {{ const H = window.DL_LOCALES.hu.lessons; for (const l of H) if (window.DL_FIGS.placements(l.id).some(p => p[0] === '{k}')) return l.id; }})()")
+        a, b = LT[lid]
+        if k != "key" and not (a - 30 <= TIMES[k] <= b + 30):  # the legend is taught up front but first drawn at 4:20
+            check(False, f"figure {k} timestamp {mmss(TIMES[k])} near its lesson {lid} ({mmss(a)}–{mmss(b)})")
     base = locs["hu"]
     for l in LANGS[1:]:
         o = locs[l]
@@ -93,15 +116,23 @@ def check_figures(page, lang, li, les, L):
         return {id: f.dataset.fig, cap: f.querySelector('.fig-cap').textContent, tags: [...f.querySelectorAll('.fig-tag')].map(x => x.textContent),
                 title: t ? t.textContent : '', desc: d ? d.textContent : '', labelled: svg ? svg.getAttribute('aria-labelledby') : '',
                 role: svg ? svg.getAttribute('role') : '', w: r.width, h: r.height, texts: svg ? svg.querySelectorAll('text').length : 0,
-                anim: f.dataset.anim === '1'}; })""")
+                anim: f.dataset.anim === '1', t: f.dataset.t,
+                watch: [...f.querySelectorAll('a.fig-watch')].map(a => ({href: a.getAttribute('href'), target: a.target, rel: a.rel, text: a.textContent}))}; })""")
     check([g["id"] for g in got] == want, f"lesson {les['id']}: figures {want} in order")
     U = L["ui"]["fig"]
     for k, g in enumerate(got):
         F = L["figs"][g["id"]]
         num = U["label"].replace("{n}", f"{li}.{k + 1}")
         ok = (g["cap"].startswith(num) and F["cap"] in g["cap"] and g["title"] == F["cap"] and g["desc"] == F["ex"]
-              and g["role"] == "img" and g["labelled"] and U["recon"] in g["tags"] and g["w"] > 300 and g["h"] > 60 and g["texts"] > 0)
-        check(ok, f"{lang} figure {num} {g['id']}: svg + title/desc + caption + recon tag")
+              and g["role"] == "img" and g["labelled"] and g["w"] > 300 and g["h"] > 60 and g["texts"] > 0)
+        check(ok, f"{lang} figure {num} {g['id']}: svg + title/desc + caption")
+        t = TIMES.get(g["id"]); ts = mmss(t) if t is not None else None
+        check(t is not None and 0 <= t < VIDEO_LEN and g["t"] == str(t), f"{lang} figure {g['id']}: has a video timestamp ({ts})")
+        check(U["recon"].replace("{t}", ts or "?") in g["tags"], f"{lang} figure {g['id']}: recon tag names {ts}")
+        w = g["watch"]
+        okw = (len(w) == 1 and WATCH_RE.match(w[0]["href"] or "") and w[0]["href"].endswith(f"&t={t}s") and w[0]["target"] == "_blank"
+               and "noopener" in w[0]["rel"] and w[0]["text"] == U["watch"].replace("{t}", ts or "?") and MMSS_RE.search(w[0]["text"]))
+        check(bool(okw), f"{lang} figure {g['id']}: watch link {w[0]['href'] if w else None}")
         if g["anim"]:
             fig = page.locator(f"#fig-{g['id']}")
             before = fig.get_attribute("data-frame")
@@ -119,6 +150,22 @@ def check_figures(page, lang, li, les, L):
             check(w >= 1, f"XOR line sweep: every line has >= 1 wrong point ({w})")
 
 
+def check_video_section(page, lang, les, L):
+    V = L["ui"]["vid"]
+    vs = page.locator("section.lesson .vid-sec")
+    check(vs.count() == 1, f"{lang} lesson {les['id']}: one video section")
+    a, b = int(vs.get_attribute("data-start")), int(vs.get_attribute("data-end"))
+    line = vs.locator(".vid-line").inner_text()
+    check(line.startswith(V["section"].replace("{a}", mmss(a)).replace("{b}", mmss(b))), f"{lang} lesson {les['id']}: '{line[:40]}'")
+    href = vs.locator("a.vid-open").get_attribute("href")
+    check(WATCH_RE.match(href or "") is not None and href.endswith(f"&t={a}s") and vs.locator("a.vid-open").get_attribute("target") == "_blank", f"{lang} lesson {les['id']}: open link {href}")
+    check(vs.locator("iframe").count() == 0, f"{lang} lesson {les['id']}: no iframe before click")
+    if les["id"] in ("perc", "tf"):
+        vs.locator("button.vid-play").click()
+        src = vs.locator("iframe.vid-frame").get_attribute("src")
+        check(src.startswith(f"https://www.youtube-nocookie.com/embed/{VIDEO_ID}?start={a}&end={b}"), f"{lang} lesson {les['id']}: click loads nocookie embed {src}")
+
+
 def run_lang(browser, url, lang, locs):
     print(f"Language: {lang}")
     errors = []
@@ -131,6 +178,12 @@ def run_lang(browser, url, lang, locs):
     L = locs[lang]; U = L["ui"]
     check(page.evaluate("window.DLApp.lang") == lang, "language applied")
     check(page.locator("h1").inner_text() == U["appTitle"], "title translated")
+    # about / source section
+    page.click("button[data-tab=overview]")
+    ab = page.locator("#about")
+    check(ab.count() == 1 and U["about"]["title"] in ab.inner_text(), "about/source section on the overview")
+    alink = ab.locator("a")
+    check(alink.get_attribute("href") == f"https://www.youtube.com/watch?v={VIDEO_ID}" and alink.get_attribute("target") == "_blank" and "Zachary Huang" in ab.inner_text(), "about section links the video and names the channel")
     # every tab
     for tab in ["overview", "lessons", "cards", "timeline", "test"]:
         page.click(f"button[data-tab={tab}]")
@@ -142,6 +195,7 @@ def run_lang(browser, url, lang, locs):
         sec = page.locator(f"section.lesson[data-id={les['id']}]")
         check(sec.count() == 1, f"lesson {li} {les['id']} opens")
         check_figures(page, lang, li, les, L)
+        check_video_section(page, lang, les, L)
         for qi, q in enumerate(les["qz"]):
             click_exact(page, f".quiz .qblock:nth-child({qi + 1}) button.opt", q[1][q[2]])
         score = page.locator(".quiz [data-score]").get_attribute("data-score")

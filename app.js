@@ -598,7 +598,18 @@
           return btn((sc !== undefined ? '✓ ' : '') + k + '. ' + l.t + (sc !== undefined ? ' (' + sc + '/' + l.qz.length + ')' : ''), function () { openLesson(l.id); });
         })));
       }),
+      aboutEl(),
       row(btn(U.resetProgress, function () { if (window.confirm(U.resetConfirm)) { prog = { scores: {}, seen: {}, known: {} }; quizAns = {}; saveProgress(); render(); } })));
+  }
+
+  /* ---------- about / source ---------- */
+  function aboutEl() {
+    var A = U.about, V = window.DL_FIGS && window.DL_FIGS.video;
+    if (!A || !V) return null;
+    return h('div', { 'class': 'about-sec', id: 'about' }, h('h3', null, A.title),
+      h('p', null, A.body.replace('{title}', V.title).replace('{channel}', V.channel)),
+      h('p', null, h('a', { href: V.url, target: '_blank', rel: 'noopener' }, A.link + ' ▶ ' + V.title + ' — ' + V.channel)),
+      h('p', { 'class': 'vid-note' }, A.note));
   }
 
   /* ---------- lesson body with reconstructed figures ---------- */
@@ -631,6 +642,7 @@
       row(btn(U.prev, function () { openLesson(L.lessons[li - 1].id); }, false, li === 0), sel, btn(U.next, function () { openLesson(L.lessons[li + 1].id); }, true, li === n - 1)),
       progressBar((li + 1) / n, true),
       note(L.groups[st[1]] + (l.y ? ' · ' + l.y : '') + ' · ' + tr(U.lessonOf, { i: li + 1, n: n })),
+      window.DL_FIGS && L.ui.vid ? window.DL_FIGS.lessonVideo(l.id, L) : null,
       lessonBody(l, li, st),
       h('div', { 'class': 'callout' }, h('div', { 'class': 'callout-lead' }, U.keyIdea), h('div', null, l.k)),
       h('h3', null, U.selfQuiz), quizEl(li),
